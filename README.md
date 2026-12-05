@@ -41,9 +41,9 @@ Feel free to explore the code and use it; there is no formal license attached to
 
 This repository is under **active development**. The project will be updated with new capabilities, UI refinements, and system optimizations.
 
-- [ ] Core HTML interface & instant address generation
-- [ ] Reliable temporary mail receiving system
-- [ ] One-click HTML/source view for incoming emails
+- [x] Core HTML interface & instant address generation
+- [x] Reliable temporary mail receiving system
+- [x] One-click HTML/source view for incoming emails
 - [ ] Sound & browser notifications for new messages
 - [ ] Multi-language support
 
