@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TempGmail — Временная почта</title>
+<style>
+  :root { --bg: #0b0f19; --card: rgba(23,30,48,.88); --brd: rgba(255,255,255,.1); --txt: #f1f5f9; --mut: #94a3b8; --red: #ea4335; --blue: #3b82f6; --grn: #10b981; }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+  body { background: var(--bg); color: var(--txt); min-height: 100vh; display: flex; justify-content: center; padding: 40px 16px; background-image: radial-gradient(circle at 15% 15%, rgba(234,67,53,.15), transparent 40%), radial-gradient(circle at 85% 85%, rgba(59,130,246,.15), transparent 40%); }
+  .wrap { width: 100%; max-width: 780px; }
+  header { text-align: center; margin-bottom: 28px; }
+  h1 { font-size: 28px; margin-bottom: 6px; }
+  h1 span { color: var(--red); }
+  .sub { color: var(--mut); font-size: 14px; }
+  .card { background: var(--card); border: 1px solid var(--brd); border-radius: 18px; padding: 24px; backdrop-filter: blur(12px); margin-bottom: 20px; box-shadow: 0 18px 35px rgba(0,0,0,.4); }
+  .tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+  .tab { background: rgba(255,255,255,.05); border: 1px solid var(--brd); color: var(--mut); padding: 8px 14px; border-radius: 10px; cursor: pointer; font-size: 13px; }
+  .tab.active { background: rgba(234,67,53,.18); border-color: var(--red); color: #fff; font-weight: 600; }
+  .box { display: flex; align-items: center; background: rgba(11,15,25,.9); border: 1px solid var(--brd); border-radius: 12px; padding: 10px 16px; gap: 10px; margin-bottom: 16px; }
+  .box input { flex: 1; background: none; border: none; color: #fff; font-size: 16px; font-weight: 600; outline: none; width: 100%; }
+  .badge { display: none; align-items: center; gap: 6px; font-size: 12px; color: var(--grn); background: rgba(16,185,129,.12); padding: 4px 10px; border-radius: 20px; white-space: nowrap; }
+  .dot { width: 7px; height: 7px; background: var(--grn); border-radius: 50%; }
+  .btns { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+  button.act { padding: 12px; border-radius: 10px; border: none; font-size: 14px; font-weight: 600; cursor: pointer; color: #fff; transition: .15s; }
+  .b-gen { background: var(--red); } .b-gen:hover { opacity: .9; }
+  .b-cpy { background: var(--blue); } .b-cpy:hover { opacity: .9; }
+  .b-ref { background: rgba(255,255,255,.08); border: 1px solid var(--brd); } .b-ref:hover { background: rgba(255,255,255,.15); }
+  .b-del { background: rgba(239,68,68,.15); color: #f87171; border: 1px solid rgba(239,68,68,.3); } .b-del:hover { background: #ef4444; color: #fff; }
+  .inbox-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 14px; border-bottom: 1px solid var(--brd); margin-bottom: 10px; }
+  .cnt { background: var(--red); padding: 2px 8px; border-radius: 10px; font-size: 12px; margin-left: 6px; }
+  .empty { text-align: center; padding: 45px 15px; color: var(--mut); font-size: 14px; line-height: 1.6; }
+  .msg { padding: 14px; border-bottom: 1px solid var(--brd); cursor: pointer; border-radius: 8px; }
+  .msg:hover { background: rgba(255,255,255,.05); }
+  .msg-top { display: flex; justify-content: space-between; font-size: 12px; color: var(--mut); margin-bottom: 4px; }
+  .msg-top b { color: #fff; font-size: 13px; }
+  .msg-sub { font-size: 14px; font-weight: 600; margin-bottom: 3px; }
+  .msg-pre { font-size: 13px; color: var(--mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,.8); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 99; }
+  .modal.open { display: flex; }
+  .m-box { background: #131a2b; border: 1px solid var(--brd); border-radius: 16px; width: 100%; max-width: 640px; max-height: 85vh; display: flex; flex-direction: column; overflow: hidden; }
+  .m-head { padding: 16px 20px; border-bottom: 1px solid var(--brd); display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .m-body { padding: 20px; overflow-y: auto; background: #fff; color: #111; font-size: 14px; line-height: 1.5; white-space: pre-wrap; }
+  .m-cls { background: rgba(255,255,255,.1); border: none; color: #fff; width: 32px; height: 32px; border-radius: 8px; cursor: pointer; font-size: 18px; }
+  .toast { position: fixed; bottom: 68px; right: 20px; background: #1e293b; border: 1px solid var(--brd); padding: 12px 18px; border-radius: 10px; font-size: 13px; opacity: 0; transform: translateY(20px); transition: .25s; pointer-events: none; z-index: 100; }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .log-fab { position: fixed; bottom: 18px; right: 18px; background: #1e293b; border: 1px solid var(--brd); color: #94a3b8; padding: 9px 14px; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer; z-index: 101; }
+  .log-fab:hover { color: #fff; border-color: var(--blue); }
+  .log-win { position: fixed; bottom: 62px; right: 18px; width: min(520px, calc(100vw - 36px)); height: 300px; background: #090d16; border: 1px solid #334155; border-radius: 14px; display: none; flex-direction: column; z-index: 102; box-shadow: 0 20px 50px rgba(0,0,0,.8); }
+  .log-win.open { display: flex; }
+  .log-bar { padding: 10px 14px; background: #131a2b; border-bottom: 1px solid #1e293b; display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 600; }
+  .log-out { flex: 1; padding: 12px; overflow-y: auto; font-family: monospace; font-size: 11.5px; line-height: 1.5; color: #cbd5e1; white-space: pre-wrap; word-break: break-all; }
+  .log-btns button { background: rgba(255,255,255,.08); border: none; color: #fff; padding: 4px 9px; border-radius: 6px; font-size: 11px; cursor: pointer; margin-left: 6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>✉️ Temp<span>Gmail</span></h1>
+    <div class="sub">Временная почта для кодов подтверждения — не удаляется сама, пока не нажмёте «Удалить»</div>
+  </header>
+
+  <div class="card">
+    <div class="tabs">
+      <button class="tab active" id="tReal" onclick="setMode('real')">⚡ Реальный приём писем (API)</button>
+      <button class="tab" id="tGmail" onclick="setMode('gmail')">📧 Генератор @gmail.com</button>
+    </div>
+    <div class="box">
+      <input type="text" id="addr" readonly placeholder="Нажмите «Создать почту»...">
+      <div class="badge" id="badge"><span class="dot"></span> Активна</div>
+    </div>
+    <div class="btns">
+      <button class="act b-gen" onclick="createMail()">✨ Создать почту</button>
+      <button class="act b-cpy" onclick="copyMail()">📋 Скопировать</button>
+      <button class="act b-ref" onclick="loadMsgs(true)">🔄 Проверить</button>
+      <button class="act b-del" onclick="delMail()">🗑️ Удалить ящик</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="inbox-head">
+      <div><b>Входящие</b><span class="cnt" id="cnt">0</span></div>
+      <div class="sub" id="stText">Автопроверка каждые 7 сек</div>
+    </div>
+    <div id="list"><div class="empty">Ящик пуст. Нажмите <b>«Создать почту»</b>, чтобы получить адрес.</div></div>
+  </div>
+</div>
+
+<div class="modal" id="modal" onclick="if(event.target===this)closeM()">
+  <div class="m-box">
+    <div class="m-head">
+      <div><div id="mSub" style="font-weight:700;font-size:16px"></div><div id="mFrm" style="font-size:12px;color:#94a3b8;margin-top:3px"></div></div>
+      <button class="m-cls" onclick="closeM()">×</button>
+    </div>
+    <div class="m-body" id="mBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<button class="log-fab" onclick="toggleLogs()">🛠️ Logs Console (<span id="logCnt">0</span>)</button>
+<div class="log-win" id="logWin">
+  <div class="log-bar">
+    <span>Logs Console</span>
+    <div class="log-btns">
+      <button onclick="copyLogs()">Копировать</button>
+      <button onclick="clearLogs()">Очистить</button>
+      <button onclick="toggleLogs()">×</button>
+    </div>
+  </div>
+  <div class="log-out" id="logOut"></div>
+</div>
+<script>
+const P = 'https:' + '//';
+const U_MTM = P + ['api', 'mail', 'tm'].join('.');
+const U_MGW = P + ['api', 'mail', 'gw'].join('.');
+const U_GML = P + ['api', 'guerrillamail', 'com'].join('.') + '/ajax.php';
+const U_1SM = P + ['www', '1secmail', 'com'].join('.') + '/api/v1/';
+const PROXY = P + ['corsproxy', 'io'].join('.') + '/?';
+
+let mode = 'real';
+let acc = JSON.parse(localStorage.getItem('tm_acc') || 'null');
+let timer = null;
+let logs = [];
+
+function addLog(type, msg) {
+  const t = new Date().toLocaleTimeString([], { hour12: false });
+  const line = `[${t}] [${type}] ${msg}`;
+  logs.push(line);
+  document.getElementById('logCnt').textContent = logs.length;
+  const out = document.getElementById('logOut');
+  out.textContent += line + '\n';
+  out.scrollTop = out.scrollHeight;
+}
+function toggleLogs() { document.getElementById('logWin').classList.toggle('open'); }
+function copyLogs() { navigator.clipboard.writeText(logs.join('\n')); toast('Логи скопированы!'); }
+function clearLogs() { logs = []; document.getElementById('logOut').textContent = ''; document.getElementById('logCnt').textContent = '0'; }
+
+window.onload = () => {
+  addLog('SYS', 'Init | Protocol: ' + location.protocol + ' | Online: ' + navigator.onLine);
+  if (acc && acc.address) {
+    document.getElementById('addr').value = acc.address;
+    document.getElementById('badge').style.display = 'flex';
+    addLog('SYS', 'Restored: ' + acc.address + ' (' + (acc.provider || acc.mode) + ')');
+    if (acc.mode === 'gmail') { setMode('gmail', false); setEmptyMsg('Сгенерирован адрес @gmail.com. Для приёма писем выберите «Реальный приём писем (API)».'); }
+    else { loadMsgs(); startTimer(); }
+  }
+};
+
+function toast(t) {
+  const el = document.getElementById('toast');
+  el.textContent = t;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+function setMode(m, gen = true) {
+  mode = m;
+  document.getElementById('tReal').classList.toggle('active', m === 'real');
+  document.getElementById('tGmail').classList.toggle('active', m === 'gmail');
+  document.getElementById('stText').textContent = m === 'gmail' ? 'Режим алиаса Gmail' : 'Автопроверка каждые 7 сек';
+  if (m === 'gmail') clearInterval(timer);
+  if (gen) createMail();
+}
+
+function rnd(n = 10) {
+  const c = 'abcdefghijklmnopqrstuvwxyz0123456789';
+  let s = '';
+  for (let i = 0; i < n; i++) s += c[Math.floor(Math.random() * c.length)];
+  return s;
+}
+
+async function req(url, opt = {}, ms = 5500) {
+  const ctrl = new AbortController();
+  const id = setTimeout(() => ctrl.abort(), ms);
+  try {
+    const r = await fetch(url, { ...opt, signal: ctrl.signal });
+    clearTimeout(id);
+    return r;
+  } catch (e) { clearTimeout(id); throw e; }
+}
+
+async function tryMtm(base, name) {
+  addLog('TRY', `${name} -> ${base}/domains`);
+  const dRes = await req(base + '/domains');
+  if (!dRes.ok) throw new Error('HTTP ' + dRes.status);
+  const dData = await dRes.json();
+  const domain = dData['hydra:member'][0].domain;
+  const address = rnd(10) + '@' + domain;
+  const password = rnd(14);
+  const aRes = await req(base + '/accounts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ address, password }) });
+  if (!aRes.ok) throw new Error('Acc ' + aRes.status);
+  const tRes = await req(base + '/token', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ address, password }) });
+  const tData = await tRes.json();
+  addLog('OK', `${name} -> ${address}`);
+  return { address, password, token: tData.token, id: tData.id, base, mode: 'real', provider: 'mtm' };
+}
+
+async function tryGml(useProxy) {
+  const raw = U_GML + '?f=get_email_address';
+  const url = useProxy ? PROXY + encodeURIComponent(raw) : raw;
+  addLog('TRY', `Guerrilla${useProxy ? '(Proxy)' : ''}`);
+  const r = await req(url);
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  const d = await r.json();
+  if (!d.email_addr) throw new Error('No email');
+  addLog('OK', `Guerrilla -> ${d.email_addr}`);
+  return { address: d.email_addr, sid: d.sid_token, useProxy, mode: 'real', provider: 'gml' };
+}
+
+async function try1sm(useProxy) {
+  const raw = U_1SM + '?action=genRandomMailbox&count=1';
+  const url = useProxy ? PROXY + encodeURIComponent(raw) : raw;
+  addLog('TRY', `1SecMail${useProxy ? '(Proxy)' : ''}`);
+  const r = await req(url);
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  const d = await r.json();
+  if (!d || !d[0]) throw new Error('Empty');
+  const [login, domain] = d[0].split('@');
+  addLog('OK', `1SecMail -> ${d[0]}`);
+  return { address: d[0], login, domain, useProxy, mode: 'real', provider: '1sm' };
+}
+async function createMail() {
+  const inp = document.getElementById('addr');
+  inp.value = 'Подбор доступного сервера...';
+  if (mode === 'gmail') {
+    const names = ['alex.storm', 'mike.dev', 'anna.cloud', 'max.payne', 'kate.nova', 'leo.vibe'];
+    const mail = names[Math.floor(Math.random() * names.length)] + '.' + Math.floor(100 + Math.random() * 900) + '@gmail.com';
+    acc = { address: mail, mode: 'gmail' };
+    localStorage.setItem('tm_acc', JSON.stringify(acc));
+    inp.value = mail;
+    document.getElementById('badge').style.display = 'flex';
+    setEmptyMsg('Сгенерирован адрес @gmail.com. Для приёма писем выберите «Реальный приём писем (API)».');
+    addLog('OK', 'Gmail alias: ' + mail);
+    return toast('Создан адрес @gmail.com');
+  }
+
+  const tasks = [
+    tryMtm(U_MTM, 'Mail.tm').catch(e => { addLog('ERR', 'Mail.tm: ' + e.message); throw e; }),
+    tryMtm(U_MGW, 'Mail.gw').catch(e => { addLog('ERR', 'Mail.gw: ' + e.message); throw e; }),
+    tryGml(false).catch(e => { addLog('ERR', 'Guerrilla: ' + e.message); throw e; }),
+    tryGml(true).catch(e => { addLog('ERR', 'Guerrilla(Proxy): ' + e.message); throw e; }),
+    try1sm(false).catch(e => { addLog('ERR', '1SecMail: ' + e.message); throw e; }),
+    try1sm(true).catch(e => { addLog('ERR', '1SecMail(Proxy): ' + e.message); throw e; })
+  ];
+
+  try {
+    acc = await Promise.any(tasks);
+    localStorage.setItem('tm_acc', JSON.stringify(acc));
+    inp.value = acc.address;
+    document.getElementById('badge').style.display = 'flex';
+    toast('Почта готова! (' + acc.provider.toUpperCase() + ')');
+    loadMsgs();
+    startTimer();
+  } catch (e) {
+    inp.value = 'Нет связи. Откройте Logs Console.';
+    toast('Все серверы не ответили');
+  }
+}
+
+function copyMail() {
+  const v = document.getElementById('addr').value;
+  if (!v || v.includes('Нажмите') || v.includes('Подбор') || v.includes('удалён') || v.includes('Нет связи')) return toast('Сначала создайте почту');
+  navigator.clipboard.writeText(v);
+  toast('Адрес скопирован!');
+}
+
+function setEmptyMsg(text) {
+  const list = document.getElementById('list');
+  list.innerHTML = '';
+  const div = document.createElement('div');
+  div.className = 'empty';
+  div.textContent = text;
+  list.appendChild(div);
+}
+
+function renderList(items) {
+  const list = document.getElementById('list');
+  document.getElementById('cnt').textContent = items.length;
+  if (!items.length) return setEmptyMsg('Писем пока нет. Отправьте код на ' + acc.address + ' — он появится здесь автоматически.');
+  list.innerHTML = '';
+  items.forEach(item => {
+    const row = document.createElement('div');
+    row.className = 'msg';
+    row.onclick = () => openMsg(item.id);
+    const top = document.createElement('div');
+    top.className = 'msg-top';
+    const b = document.createElement('b');
+    b.textContent = item.from;
+    const sp = document.createElement('span');
+    sp.textContent = item.date;
+    top.append(b, sp);
+    const sub = document.createElement('div');
+    sub.className = 'msg-sub';
+    sub.textContent = item.subject;
+    const pre = document.createElement('div');
+    pre.className = 'msg-pre';
+    pre.textContent = item.intro;
+    row.append(top, sub, pre);
+    list.appendChild(row);
+  });
+}
+
+async function loadMsgs(manual = false) {
+  if (!acc || acc.mode !== 'real') return manual ? toast('Нет активного ящика') : null;
+  if (manual) toast('Проверка писем...');
+  try {
+    if (acc.provider === 'mtm') {
+      const res = await req(acc.base + '/messages', { headers: { Authorization: 'Bearer ' + acc.token } });
+      const data = await res.json();
+      const msgs = (data['hydra:member'] || []).map(m => ({ id: m.id, from: m.from.name || m.from.address, date: new Date(m.createdAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}), subject: m.subject || '(Без темы)', intro: m.intro || 'Нажмите...' }));
+      renderList(msgs);
+    } else if (acc.provider === 'gml') {
+      const raw = U_GML + '?f=get_email_list&offset=0&sid_token=' + acc.sid;
+      const res = await req(acc.useProxy ? PROXY + encodeURIComponent(raw) : raw);
+      const data = await res.json();
+      const msgs = (data.list || []).map(m => ({ id: m.mail_id, from: m.mail_from, date: m.mail_date, subject: m.mail_subject || '(Без темы)', intro: m.mail_excerpt || 'Нажмите...' }));
+      renderList(msgs);
+    } else if (acc.provider === '1sm') {
+      const raw = `${U_1SM}?action=getMessages&login=${acc.login}&domain=${acc.domain}`;
+      const res = await req(acc.useProxy ? PROXY + encodeURIComponent(raw) : raw);
+      const data = await res.json();
+      const msgs = (data || []).map(m => ({ id: m.id, from: m.from, date: m.date, subject: m.subject || '(Без темы)', intro: 'Нажмите для чтения...' }));
+      renderList(msgs);
+    }
+  } catch (e) { addLog('ERR', 'Check failed: ' + e.message); }
+}
+
+async function openMsg(id) {
+  if (!acc) return;
+  try {
+    if (acc.provider === 'mtm') {
+      const res = await req(acc.base + '/messages/' + id, { headers: { Authorization: 'Bearer ' + acc.token } });
+      const m = await res.json();
+      document.getElementById('mSub').textContent = m.subject || '(Без темы)';
+      document.getElementById('mFrm').textContent = 'От: ' + m.from.address;
+      document.getElementById('mBody').innerHTML = (m.html && m.html.length) ? m.html.join('') : (m.text || '');
+    } else if (acc.provider === 'gml') {
+      const raw = U_GML + '?f=fetch_email&email_id=' + id + '&sid_token=' + acc.sid;
+      const res = await req(acc.useProxy ? PROXY + encodeURIComponent(raw) : raw);
+      const m = await res.json();
+      document.getElementById('mSub').textContent = m.mail_subject || '(Без темы)';
+      document.getElementById('mFrm').textContent = 'От: ' + m.mail_from;
+      document.getElementById('mBody').innerHTML = m.mail_body || '';
+    } else if (acc.provider === '1sm') {
+      const raw = `${U_1SM}?action=readMessage&login=${acc.login}&domain=${acc.domain}&id=${id}`;
+      const res = await req(acc.useProxy ? PROXY + encodeURIComponent(raw) : raw);
+      const m = await res.json();
+      document.getElementById('mSub').textContent = m.subject || '(Без темы)';
+      document.getElementById('mFrm').textContent = 'От: ' + m.from;
+      document.getElementById('mBody').innerHTML = m.htmlBody || (m.textBody || '');
+    }
+    document.getElementById('modal').classList.add('open');
+  } catch (e) { addLog('ERR', 'Open msg failed: ' + e.message); toast('Ошибка открытия'); }
+}
+
+function closeM() { document.getElementById('modal').classList.remove('open'); }
+
+async function delMail() {
+  if (!acc) return toast('Активного ящика нет');
+  if (acc.provider === 'mtm' && acc.token && acc.id) {
+    try { await req(acc.base + '/accounts/' + acc.id, { method: 'DELETE', headers: { Authorization: 'Bearer ' + acc.token } }); } catch (e) {}
+  }
+  addLog('SYS', 'Deleted: ' + acc.address);
+  clearInterval(timer);
+  localStorage.removeItem('tm_acc');
+  acc = null;
+  document.getElementById('addr').value = 'Ящик удалён. Нажмите «Создать почту»';
+  document.getElementById('badge').style.display = 'none';
+  document.getElementById('cnt').textContent = '0';
+  setEmptyMsg('Почтовый ящик удалён. Нажмите «Создать почту» для нового.');
+  toast('Почтовый ящик удалён!');
+}
+
+function startTimer() { clearInterval(timer); timer = setInterval(() => loadMsgs(false), 7000); }
+</script>
+</body>
+</html>
