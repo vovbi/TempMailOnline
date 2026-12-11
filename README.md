@@ -10,7 +10,6 @@ Protect your primary inbox from spam, trackers, and data breaches in millisecond
 
 ![Status] ONLINE, Updates are coming in.
 ![Open license] (Vibecoding)
-![Discord](@1_im_9)
 ## 📖 About The Project
 
 In an era where every website demands your email address just to view a page or download a file, **TempMail** gives you back control over your digital privacy. 
