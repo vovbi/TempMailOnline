@@ -1,15 +1,14 @@
 # TempMailOnline
-Temp mail online HTML (!OPENCODE!)
+Temp mail online HTML
 
 <div align="center">
 
-# ⚡ TempMail — Next-Gen Disposable Email Web Interface. (Vibecoding)
+# ⚡ TempMail — Next-Gen Disposable Email Web Interface.
 
 **A blazingly fast, zero-bloat temporary email system crafted in pure HTML.**  
 Protect your primary inbox from spam, trackers, and data breaches in milliseconds.
 
 ![Status] ONLINE, Updates are coming in.
-![Open license] (Vibecoding)
 ## 📖 About The Project
 
 In an era where every website demands your email address just to view a page or download a file, **TempMail** gives you back control over your digital privacy. 
