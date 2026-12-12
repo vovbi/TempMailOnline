@@ -43,8 +43,15 @@ This repository is under **active development**. The project will be updated wit
 - [x] Core HTML interface & instant address generation
 - [x] Reliable temporary mail receiving system
 - [x] One-click HTML/source view for incoming emails
-- [ ] Sound & browser notifications for new messages
-- [ ] Multi-language support
+- [x] Multi-language support
+- [x] Dark / Light theme
+- [x] Multiple mailboxes via tabs
+- [x] Sound + browser push notifications on new mail
+- [x] QR code for quick sharing [Alpha!]
+- [x] PWA — installable on mobile/desktop
+- [x] Keyboard-navigable, screen-reader friendly
+- [x] Hidden dev console (click "⚙ Dev" in the corner)
+- [x] Auto-destroy mailboxes after 24h
 
 ---
 
